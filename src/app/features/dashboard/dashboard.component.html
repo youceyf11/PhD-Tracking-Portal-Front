@@ -1,0 +1,36 @@
+<nav class="bg-white shadow mb-8">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex justify-between h-16">
+      <div class="flex items-center space-x-8">
+        <span class="text-xl font-bold text-primary">PhD Portal</span>
+
+        <!-- DEBUGGING: If this shows up, CommonModule is working -->
+        <!-- <span class="text-xs text-red-500">Role: {{ currentUser()?.role }}</span> -->
+
+        <!-- Student Links -->
+        <ng-container *ngIf="currentUser()?.role === 'DOCTORANT' || currentUser()?.role === 'DOCTORANT'">
+          <a routerLink="/inscription/nouveau" class="text-gray-600 hover:text-primary cursor-pointer font-medium">Nouvelle Inscription</a>
+          <a routerLink="/inscription/mes-dossiers" class="text-gray-600 hover:text-primary cursor-pointer font-medium">Mes Dossiers</a>
+          <a routerLink="/soutenance/demande" class="text-gray-600 hover:text-primary cursor-pointer font-medium">Demande Soutenance</a>
+        </ng-container>
+
+        <!-- Admin Links -->
+        <ng-container *ngIf="currentUser()?.role === 'ADMIN' || currentUser()?.role === 'ADMIN'">
+          <a routerLink="/admin/campagnes" class="text-gray-600 hover:text-primary cursor-pointer font-medium">Gérer Campagnes</a>
+          <a routerLink="/admin/dossiers" class="text-gray-600 hover:text-primary cursor-pointer font-medium">Tous les Dossiers</a>
+          <a routerLink="/inscription/validation" class="text-gray-600 hover:text-primary cursor-pointer font-medium">Validation</a>
+        </ng-container>
+
+        <!-- Director Links -->
+        <ng-container *ngIf="currentUser()?.role === 'DIRECTEUR' || currentUser()?.role === 'DIRECTEUR'">
+          <a routerLink="/inscription/validation" class="text-gray-600 hover:text-primary cursor-pointer font-medium">Validation Inscriptions</a>
+        </ng-container>
+      </div>
+
+      <div class="flex items-center space-x-4">
+        <span class="text-sm text-gray-500">{{ currentUser()?.email }}</span>
+        <button (click)="logout()" class="text-red-600 font-medium hover:text-red-800">Déconnexion</button>
+      </div>
+    </div>
+  </div>
+</nav>

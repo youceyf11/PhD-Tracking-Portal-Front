@@ -1,0 +1,93 @@
+<div class="max-w-4xl mx-auto py-10 px-4">
+
+  <!-- Loading State -->
+  <div *ngIf="loading()" class="text-center text-gray-500 py-10">
+    <p class="text-lg animate-pulse">Chargement de la campagne en cours...</p>
+  </div>
+
+  <!-- No Campaign Active -->
+  <div *ngIf="!loading() && !activeCampaign" class="bg-yellow-50 border-l-4 border-yellow-400 p-4 rounded shadow-sm">
+    <div class="flex">
+      <div class="ml-3">
+        <p class="text-sm text-yellow-700">
+          Aucune campagne d'inscription n'est ouverte pour le moment. Veuillez revenir plus tard.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Form -->
+  <div *ngIf="activeCampaign" class="bg-white shadow-lg rounded-lg overflow-hidden">
+    <div class="bg-blue-600 px-6 py-4">
+      <h2 class="text-xl font-bold text-white">Inscription : {{ activeCampaign!.nom }}</h2>
+      <p class="text-blue-100 text-sm mt-1">{{ activeCampaign!.description }}</p>
+    </div>
+
+    <form [formGroup]="dossierForm" (ngSubmit)="onSubmit()" class="p-6 space-y-6">
+
+      <!-- Section 1: Informations Thèse -->
+      <div class="grid grid-cols-1 gap-6">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Sujet de Thèse</label>
+          <textarea formControlName="sujetThese" rows="3"
+                    class="w-full rounded-md border border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-2"
+                    placeholder="Entrez le titre complet de votre thèse..."></textarea>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">ID du Directeur</label>
+            <input type="number" formControlName="directeurId"
+                   class="w-full rounded-md border border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-2"
+                   placeholder="Ex: 2">
+            <p class="text-xs text-gray-500 mt-1">L'identifiant système de votre encadrant.</p>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Collaboration (Optionnel)</label>
+            <input type="text" formControlName="collaboration"
+                   class="w-full rounded-md border border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-2"
+                   placeholder="Ex: Laboratoire X, Entreprise Y">
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 2: Documents -->
+      <div class="border-t border-gray-200 pt-6">
+        <h3 class="text-lg font-medium text-gray-900 mb-4">Pièces Justificatives (PDF/IMG)</h3>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Helper Template for Inputs -->
+          <ng-container *ngFor="let doc of [
+            {label: 'Diplôme', type: TypeDocument.DIPLOME},
+            {label: 'CV Détaillé', type: TypeDocument.CV},
+            {label: 'Lettre de Motivation', type: TypeDocument.LETTRE_MOTIVATION},
+            {label: 'Autre Document', type: TypeDocument.AUTRE}
+          ]">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">{{doc.label}}</label>
+              <input type="file" (change)="onFileSelect($event, doc.type)"
+                     class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer">
+            </div>
+          </ng-container>
+        </div>
+      </div>
+
+      <!-- Footer Actions -->
+      <div class="border-t border-gray-200 pt-6 flex items-center justify-between">
+        <p *ngIf="errorMessage" class="text-red-600 text-sm font-medium">{{ errorMessage }}</p>
+        <div class="ml-auto">
+          <button type="submit" [disabled]="dossierForm.invalid || submitting"
+                  class="inline-flex justify-center py-2 px-6 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed transition-colors">
+            <span *ngIf="submitting" class="flex items-center">
+              <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+              Envoi en cours...
+            </span>
+            <span *ngIf="!submitting">Confirmer l'inscription</span>
+          </button>
+        </div>
+      </div>
+
+    </form>
+  </div>
+</div>
