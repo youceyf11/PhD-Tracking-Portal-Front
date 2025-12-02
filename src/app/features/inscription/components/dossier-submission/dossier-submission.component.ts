@@ -4,6 +4,7 @@ import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { InscriptionService } from '../../services/inscription.service';
 import { Campagne, TypeDocument } from '../../models/inscription.models';
+import { ToastrService } from 'ngx-toastr'; // Ajoutez cette ligne
 
 @Component({
   selector: 'app-dossier-submission',
@@ -15,6 +16,7 @@ export class DossierSubmissionComponent implements OnInit {
   private fb = inject(FormBuilder);
   private service = inject(InscriptionService);
   private router = inject(Router);
+  private toastr = inject(ToastrService);
 
   TypeDocument = TypeDocument;
   activeCampaign: Campagne | null = null;
@@ -67,7 +69,7 @@ export class DossierSubmissionComponent implements OnInit {
 
       this.service.submitDossier(data, this.selectedFiles).subscribe({
         next: () => {
-          alert('Dossier soumis!');
+          this.toastr.success('Dossier soumis !', 'Vous recevrez un email de confirmation une fois traité.'); // Remplacez l'alerte
           this.router.navigate(['/dashboard']);
         },
         error: (err) => {

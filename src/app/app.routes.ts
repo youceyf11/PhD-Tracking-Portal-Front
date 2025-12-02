@@ -13,6 +13,8 @@ import { DossierValidationComponent } from './features/inscription/components/do
 //import { RequestDefenseComponent } from './features/soutenance/request-defense/request-defense.component';
 import { CampaignListComponent } from './features/inscription/components/campaign-list/campaign-list.component';
 import { DossierListComponent } from './features/inscription/components/dossier-list/dossier-list.component';
+import { NotificationTestComponent } from './features/notification/components/notification-test/notification-test.component';
+
 
 const authGuard = () => {
   const auth = inject(AuthService);
@@ -38,6 +40,10 @@ export const routes: Routes = [
       //{ path: 'soutenance/demande', component: RequestDefenseComponent },
       { path: 'admin/campagnes', component: CampaignListComponent },
       { path: 'admin/dossiers', component: DossierListComponent },
+      {
+        path: 'admin/notifications',
+        component: NotificationTestComponent
+      }
     ]
   },
   { path: '**', redirectTo: '/login' }
