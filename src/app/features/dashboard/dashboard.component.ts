@@ -13,7 +13,12 @@ import { RouterLink } from '@angular/router';
 export class DashboardComponent {
   // Inject AuthService to access user state and logout function
   authService = inject(AuthService);
+  currentUserRole: string = '';
 
+  ngOnInit() {
+    // On récupère le rôle au chargement du dashboard
+    this.currentUserRole = this.authService.getUserRole();
+  }
   // We can access the current user using the Signal we created in AuthService
   currentUser = this.authService.currentUser;
 

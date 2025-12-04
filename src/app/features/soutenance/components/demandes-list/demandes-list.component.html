@@ -1,0 +1,162 @@
+<div class="container-fluid mt-4">
+              <!-- En-tête -->
+              <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="text-primary">
+                  <i class="bi bi-list-check me-2"></i>Gestion des Demandes de Soutenance
+                </h2>
+                <button class="btn btn-outline-primary" (click)="loadDemandes()">
+                  <i class="bi bi-arrow-clockwise me-2"></i>Actualiser
+                </button>
+              </div>
+
+              <!-- Filtres -->
+              <div class="card shadow-sm mb-4">
+                <div class="card-header bg-white">
+                  <h5 class="mb-0"><i class="bi bi-funnel me-2"></i>Filtres</h5>
+                </div>
+                <div class="card-body">
+                  <div class="row g-3">
+                    <div class="col-md-6">
+                      <label class="form-label fw-bold">Filtrer par statut</label>
+                      <select class="form-select" [(ngModel)]="filterStatus" (change)="onFilterChange()">
+                        <option *ngFor="let status of statusOptions" [value]="status.value">
+                          {{ status.label }}
+                        </option>
+                      </select>
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label fw-bold">Recherche</label>
+                      <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-search"></i></span>
+                        <input type="text" class="form-control" placeholder="ID demande ou ID doctorant..."
+                               [(ngModel)]="searchTerm" (input)="onFilterChange()">
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Loading -->
+              <div *ngIf="isLoading" class="text-center py-5">
+                <div class="spinner-border text-primary" role="status"></div>
+                <p class="mt-2 text-muted">Chargement des données...</p>
+              </div>
+
+              <!-- Message d'erreur -->
+              <div *ngIf="errorMessage" class="alert alert-danger">
+                <i class="bi bi-exclamation-triangle me-2"></i> {{ errorMessage }}
+              </div>
+
+              <!-- Table -->
+              <div *ngIf="!isLoading && filteredDemandes.length > 0" class="card shadow-sm">
+                <div class="card-body p-0">
+                  <div class="table-responsive">
+                    <table class="table table-hover table-striped mb-0 align-middle">
+                      <thead class="table-dark">
+                      <tr>
+                        <th>ID</th>
+                        <th>Doctorant (ID)</th>
+                        <th>Date Soumission</th>
+                        <th>Statut</th>
+                        <th>Date Soutenance</th>
+                        <th>Lieu</th>
+                        <th class="text-end">Actions</th>
+                      </tr>
+                      </thead>
+                      <tbody>
+                      <tr *ngFor="let demande of filteredDemandes">
+                        <td class="fw-bold">#{{ demande.id }}</td>
+                        <td>{{ demande.doctorantId }}</td>
+                        <td>{{ formatDate(demande.dateSubmission) }}</td>
+                        <td>
+                            <span class="badge rounded-pill" [ngClass]="'bg-' + getStatusColor(demande.statut)">
+                              {{ getStatusLabel(demande.statut) }}
+                            </span>
+                        </td>
+                        <td>{{ formatDate(demande.dateSoutenance) }}</td>
+                        <td>{{ demande.lieuSoutenance || '-' }}</td>
+                        <td class="text-end">
+                          <div class="btn-group">
+
+                            <!-- 1. ADMIN : Valider Prérequis (Déjà fait) -->
+                            <button *ngIf="canValidatePrerequis(demande)"
+                                    (click)="onValiderPrerequis(demande)"
+                                    class="btn btn-sm btn-success text-white"
+                                    title="Valider conformité">
+                              <i class="bi bi-check-circle-fill"></i> Valider
+                            </button>
+
+                            <!-- 2. DIRECTEUR : Proposer Jury -->
+                            <!-- Apparaît quand le statut est EN_ATTENTE_JURY -->
+                            <button *ngIf="canProposeJury(demande)"
+                                    [routerLink]="['/soutenance/propose-jury', demande.id]"
+                                    class="btn btn-sm btn-primary"
+                                    title="Proposer le Jury">
+                              <i class="bi bi-people-fill"></i> Jury
+                            </button>
+
+                            <!-- 3. DIRECTEUR : Déposer Rapports -->
+                            <!-- Apparaît quand le statut est EN_ATTENTE_RAPPORTS -->
+                            <button *ngIf="canUploadRapport(demande)"
+                                    [routerLink]="['/soutenance/upload-rapport', demande.id]"
+                                    class="btn btn-sm btn-warning text-dark"
+                                    title="Déposer les rapports de thèse">
+                              <i class="bi bi-cloud-upload-fill"></i> Rapports
+                            </button>
+
+                            <!-- 4. ADMIN : Planifier -->
+                            <!-- Apparaît quand le statut est AUTORISEE -->
+                            <button *ngIf="canPlan(demande)"
+                                    [routerLink]="['/soutenance/planifier', demande.id]"
+                                    class="btn btn-sm btn-info text-white"
+                                    title="Planifier la soutenance">
+                              <i class="bi bi-calendar-date-fill"></i> Planifier
+                            </button>
+
+                            <!-- Bouton Détails (Toujours visible) -->
+                            <button class="btn btn-sm btn-outline-secondary" title="Voir détails">
+                              <i class="bi bi-eye"></i>
+                            </button>
+
+                          </div>
+                        </td>
+                      </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Empty State -->
+              <div *ngIf="!isLoading && filteredDemandes.length === 0" class="alert alert-info mt-3">
+                Aucune demande trouvée avec ces critères.
+              </div>
+
+              <!-- Statistiques (Footer) -->
+              <div *ngIf="!isLoading" class="row mt-4">
+                <div class="col-md-3">
+                  <div class="card bg-primary text-white text-center p-3">
+                    <h3>{{ demandes.length }}</h3>
+                    <small>Total Demandes</small>
+                  </div>
+                </div>
+                <div class="col-md-3">
+                  <div class="card bg-warning text-dark text-center p-3">
+                    <h3>{{ countByStatus('EN_ATTENTE_PREREQUIS') }}</h3>
+                    <small>En Attente</small>
+                  </div>
+                </div>
+                <div class="col-md-3">
+                  <div class="card bg-success text-white text-center p-3">
+                    <h3>{{ countByStatus('AUTORISEE') + countByStatus('PLANIFIEE') }}</h3>
+                    <small>Validées</small>
+                  </div>
+                </div>
+                <div class="col-md-3">
+                  <div class="card bg-danger text-white text-center p-3">
+                    <h3>{{ countByStatus('REJETEE') }}</h3>
+                    <small>Rejetées</small>
+                  </div>
+                </div>
+              </div>
+            </div>

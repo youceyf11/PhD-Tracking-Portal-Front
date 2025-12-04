@@ -34,6 +34,28 @@ export class AuthService {
     return localStorage.getItem(this.TOKEN_KEY);
   }
 
+  getUserRole(): string {
+    // 1. Try to get user from Signal (memory)
+    let user = this.currentUser();
+
+    // 2. If memory is empty (e.g., page refresh), force read from LocalStorage
+    if (!user) {
+      const userStr = localStorage.getItem(this.USER_KEY);
+      if (userStr) {
+        user = JSON.parse(userStr);
+      }
+    }
+
+    // 3. Check for the role
+    if (user && user.role) {
+      return user.role.trim();
+    }
+
+    console.warn('getUserRole: No role found in user object', user);
+    return '';
+  }
+
+
   logout() {
     localStorage.removeItem(this.TOKEN_KEY);
     localStorage.removeItem(this.USER_KEY);

@@ -1,0 +1,177 @@
+<!-- src/app/features/soutenance/components/demande-submission/demande-submission.component.html -->
+
+<div class="container mt-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="card shadow">
+        <div class="card-header bg-primary text-white">
+          <h3 class="mb-0">
+            <i class="bi bi-file-earmark-text me-2"></i>
+            Soumettre une Demande de Soutenance
+          </h3>
+        </div>
+        <div class="card-body">
+          <!-- Success Message -->
+          <div *ngIf="successMessage" class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle me-2"></i>
+            {{ successMessage }}
+            <button type="button" class="btn-close" (click)="successMessage = ''"></button>
+          </div>
+
+          <!-- Error Message -->
+          <div *ngIf="errorMessage" class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle me-2"></i>
+            {{ errorMessage }}
+            <button type="button" class="btn-close" (click)="errorMessage = ''"></button>
+          </div>
+
+          <form [formGroup]="demandeForm" (ngSubmit)="onSubmit()">
+            <!-- Prérequis Section -->
+            <div class="mb-4">
+              <h5 class="text-primary mb-3">
+                <i class="bi bi-clipboard-check me-2"></i>
+                Prérequis
+              </h5>
+
+              <div class="row">
+                <div class="col-md-4 mb-3">
+                  <label for="nbArticlesQ1Q2" class="form-label">
+                    Articles Q1/Q2 <span class="text-danger">*</span>
+                    <small class="text-muted">(minimum: 2)</small>
+                  </label>
+                  <input
+                    type="number"
+                    id="nbArticlesQ1Q2"
+                    class="form-control"
+                    formControlName="nbArticlesQ1Q2"
+                    [class.is-invalid]="f['nbArticlesQ1Q2'].invalid && f['nbArticlesQ1Q2'].touched"
+                  />
+                  <div class="invalid-feedback" *ngIf="f['nbArticlesQ1Q2'].invalid && f['nbArticlesQ1Q2'].touched">
+                    Minimum 2 articles requis
+                  </div>
+                </div>
+
+                <div class="col-md-4 mb-3">
+                  <label for="nbConferences" class="form-label">
+                    Conférences <span class="text-danger">*</span>
+                    <small class="text-muted">(minimum: 2)</small>
+                  </label>
+                  <input
+                    type="number"
+                    id="nbConferences"
+                    class="form-control"
+                    formControlName="nbConferences"
+                    [class.is-invalid]="f['nbConferences'].invalid && f['nbConferences'].touched"
+                  />
+                  <div class="invalid-feedback" *ngIf="f['nbConferences'].invalid && f['nbConferences'].touched">
+                    Minimum 2 conférences requises
+                  </div>
+                </div>
+
+                <div class="col-md-4 mb-3">
+                  <label for="heuresFormation" class="form-label">
+                    Heures de Formation <span class="text-danger">*</span>
+                    <small class="text-muted">(minimum: 200h)</small>
+                  </label>
+                  <input
+                    type="number"
+                    id="heuresFormation"
+                    class="form-control"
+                    formControlName="heuresFormation"
+                    [class.is-invalid]="f['heuresFormation'].invalid && f['heuresFormation'].touched"
+                  />
+                  <div class="invalid-feedback" *ngIf="f['heuresFormation'].invalid && f['heuresFormation'].touched">
+                    Minimum 200 heures requises
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <hr class="my-4">
+
+            <!-- Documents Section -->
+            <div class="mb-4">
+              <h5 class="text-primary mb-3">
+                <i class="bi bi-file-earmark-arrow-up me-2"></i>
+                Documents
+              </h5>
+
+              <!-- Manuscrit Upload -->
+              <div class="mb-3">
+                <label for="manuscrit" class="form-label">
+                  Manuscrit <span class="text-danger">*</span>
+                  <small class="text-muted">(PDF uniquement)</small>
+                </label>
+                <input
+                  type="file"
+                  id="manuscrit"
+                  class="form-control"
+                  accept=".pdf"
+                  (change)="onManuscritSelect($event)"
+                />
+                <div *ngIf="manuscritFile" class="mt-2">
+                  <span class="badge bg-success">
+                    <i class="bi bi-file-pdf me-1"></i>
+                    {{ manuscritFile.name }}
+                  </span>
+                </div>
+              </div>
+
+              <!-- Additional Documents Upload -->
+              <div class="mb-3">
+                <label for="documents" class="form-label">
+                  Documents Supplémentaires
+                  <small class="text-muted">(optionnel - PDF, JPG, PNG)</small>
+                </label>
+                <input
+                  type="file"
+                  id="documents"
+                  class="form-control"
+                  accept=".pdf,.jpg,.jpeg,.png"
+                  multiple
+                  (change)="onDocumentsSelect($event)"
+                />
+                <div *ngIf="additionalFiles.length > 0" class="mt-2">
+                  <div *ngFor="let file of additionalFiles; let i = index" class="d-inline-block me-2 mb-2">
+                    <span class="badge bg-info">
+                      <i class="bi bi-file-earmark me-1"></i>
+                      {{ file.name }}
+                      <button
+                        type="button"
+                        class="btn-close btn-close-white ms-2"
+                        (click)="removeDocument(i)"
+                        style="font-size: 0.7rem;"
+                      ></button>
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="d-flex justify-content-between">
+              <button
+                type="button"
+                class="btn btn-secondary"
+                [routerLink]="['/dashboard']"
+                [disabled]="isSubmitting"
+              >
+                <i class="bi bi-arrow-left me-2"></i>
+                Annuler
+              </button>
+              <button
+                type="submit"
+                class="btn btn-primary"
+                [disabled]="isSubmitting || demandeForm.invalid || !manuscritFile"
+              >
+                <span *ngIf="isSubmitting" class="spinner-border spinner-border-sm me-2"></span>
+                <i *ngIf="!isSubmitting" class="bi bi-send me-2"></i>
+                {{ isSubmitting ? 'Soumission...' : 'Soumettre la Demande' }}
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

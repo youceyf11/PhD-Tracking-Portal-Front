@@ -1,0 +1,53 @@
+<div class="container mt-5">
+  <div class="card shadow-sm mx-auto" style="max-width: 600px;">
+    <div class="card-header bg-warning text-dark">
+      <h4 class="mb-0"><i class="bi bi-file-earmark-pdf me-2"></i>Déposer un Rapport de Thèse</h4>
+    </div>
+    <div class="card-body">
+
+      <p class="text-muted">
+        Veuillez téléverser le rapport signé par le membre du jury pour la demande #{{ demandeId }}.
+      </p>
+
+      <div *ngIf="errorMessage" class="alert alert-danger">
+        {{ errorMessage }}
+      </div>
+
+      <form (ngSubmit)="onSubmit()">
+
+        <!-- 1. Sélection du fichier -->
+        <div class="mb-4">
+          <label class="form-label fw-bold">Fichier du rapport (PDF)</label>
+          <input type="file" class="form-control" accept=".pdf" (change)="onFileSelected($event)" required>
+        </div>
+
+        <!-- 2. Avis -->
+        <div class="mb-4">
+          <label class="form-label fw-bold d-block">Avis du Rapporteur</label>
+          <div class="form-check form-check-inline">
+            <input class="form-check-input" type="radio" name="avis" id="fav" [value]="true" [(ngModel)]="favorable">
+            <label class="form-check-label text-success fw-bold" for="fav">
+              <i class="bi bi-hand-thumbs-up-fill"></i> Favorable
+            </label>
+          </div>
+          <div class="form-check form-check-inline">
+            <input class="form-check-input" type="radio" name="avis" id="defav" [value]="false" [(ngModel)]="favorable">
+            <label class="form-check-label text-danger fw-bold" for="defav">
+              <i class="bi bi-hand-thumbs-down-fill"></i> Défavorable
+            </label>
+          </div>
+        </div>
+
+        <!-- Boutons -->
+        <div class="d-grid gap-2">
+          <button type="submit" class="btn btn-warning" [disabled]="isLoading || !selectedFile">
+            <span *ngIf="isLoading" class="spinner-border spinner-border-sm me-2"></span>
+            Envoyer le rapport
+          </button>
+          <a routerLink="/soutenance/list" class="btn btn-outline-secondary">Annuler</a>
+        </div>
+
+      </form>
+    </div>
+  </div>
+</div>

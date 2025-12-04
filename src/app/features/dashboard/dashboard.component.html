@@ -1,38 +1,71 @@
-<nav class="bg-white shadow mb-8">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="flex justify-between h-16">
-      <div class="flex items-center space-x-8">
-        <span class="text-xl font-bold text-primary">PhD Portal</span>
+<!-- 1. LA BARRE DE NAVIGATION (NAVBAR) -->
+        <nav class="bg-white shadow mb-8">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+              <div class="flex items-center space-x-8">
+                <span class="text-xl font-bold text-primary">PhD Portal</span>
 
-        <!-- DEBUGGING: If this shows up, CommonModule is working -->
-        <!-- <span class="text-xs text-red-500">Role: {{ currentUser()?.role }}</span> -->
+                <!-- Liens Doctorant -->
+                <ng-container *ngIf="authService.currentUser()?.role === 'DOCTORANT'">
+                  <a routerLink="/inscription/nouveau" class="text-gray-600 hover:text-primary cursor-pointer font-medium no-underline">Nouvelle Inscription</a>
+                  <a routerLink="/inscription/mes-dossiers" class="text-gray-600 hover:text-primary cursor-pointer font-medium no-underline">Mes Dossiers</a>
+                  <a routerLink="/soutenance/mes-demandes" class="text-gray-600 hover:text-primary cursor-pointer font-medium no-underline">Ma Soutenance</a>
+                </ng-container>
 
-        <!-- Student Links -->
-        <ng-container *ngIf="currentUser()?.role === 'DOCTORANT' || currentUser()?.role === 'DOCTORANT'">
-          <a routerLink="/inscription/nouveau" class="text-gray-600 hover:text-primary cursor-pointer font-medium">Nouvelle Inscription</a>
-          <a routerLink="/inscription/mes-dossiers" class="text-gray-600 hover:text-primary cursor-pointer font-medium">Mes Dossiers</a>
-          <a routerLink="/soutenance/demande" class="text-gray-600 hover:text-primary cursor-pointer font-medium">Demande Soutenance</a>
-        </ng-container>
+                <!-- Liens Admin -->
+                <ng-container *ngIf="authService.currentUser()?.role === 'ADMIN'">
+                  <a routerLink="/admin/campagnes" class="text-gray-600 hover:text-primary cursor-pointer font-medium no-underline">Gérer Campagnes</a>
+                  <a routerLink="/admin/dossiers" class="text-gray-600 hover:text-primary cursor-pointer font-medium no-underline">Tous les Dossiers</a>
+                  <a routerLink="/soutenance/list" class="text-gray-600 hover:text-primary cursor-pointer font-medium no-underline">Soutenances</a>
+                </ng-container>
 
-        <!-- Admin Links -->
-        <ng-container *ngIf="currentUser()?.role === 'ADMIN' || currentUser()?.role === 'ADMIN'">
-          <a routerLink="/admin/campagnes" class="text-gray-600 hover:text-primary cursor-pointer font-medium">Gérer Campagnes</a>
-          <a routerLink="/admin/dossiers" class="text-gray-600 hover:text-primary cursor-pointer font-medium">Tous les Dossiers</a>
-          <a routerLink="/inscription/validation" class="text-gray-600 hover:text-primary cursor-pointer font-medium">Validation</a>
-          <a routerLink="/admin/notifications" class="text-indigo-600 hover:text-indigo-800 font-medium">Test Emails</a>
+                <!-- Liens Directeur -->
+                <ng-container *ngIf="authService.currentUser()?.role === 'DIRECTEUR'">
+                  <a routerLink="/soutenance/list" class="text-gray-600 hover:text-primary cursor-pointer font-medium no-underline">Soutenances</a>
+                </ng-container>
+              </div>
 
-        </ng-container>
+              <div class="flex items-center space-x-4">
+                <span class="text-sm text-gray-500">{{ authService.currentUser()?.email }}</span>
+                <button (click)="authService.logout()" class="text-red-600 font-medium hover:text-red-800">Déconnexion</button>
+              </div>
+            </div>
+          </div>
+        </nav>
 
-        <!-- Director Links -->
-        <ng-container *ngIf="currentUser()?.role === 'DIRECTEUR' || currentUser()?.role === 'DIRECTEUR'">
-          <a routerLink="/inscription/validation" class="text-gray-600 hover:text-primary cursor-pointer font-medium">Validation Inscriptions</a>
-        </ng-container>
-      </div>
+        <!-- 2. LE CONTENU DU DASHBOARD (LES CARTES) -->
+        <div class="container mt-4">
+          <div class="row">
 
-      <div class="flex items-center space-x-4">
-        <span class="text-sm text-gray-500">{{ currentUser()?.email }}</span>
-        <button (click)="logout()" class="text-red-600 font-medium hover:text-red-800">Déconnexion</button>
-      </div>
-    </div>
-  </div>
-</nav>
+            <!-- Carte Inscription (Exemple) -->
+            <div class="col-md-4 mb-4">
+              <div class="card h-100 shadow-sm">
+                <div class="card-body text-center">
+                  <i class="bi bi-person-lines-fill text-secondary mb-3" style="font-size: 2.5rem;"></i>
+                  <h5 class="card-title">Inscriptions</h5>
+                  <p class="card-text text-muted">Gérer les dossiers d'inscription.</p>
+                  <a routerLink="/inscription/mes-dossiers" class="btn btn-outline-secondary w-100">Accéder</a>
+                </div>
+              </div>
+            </div>
+
+            <!-- Ce bloc s'affiche pour ADMIN *ET* DIRECTEUR -->
+            <div class="col-md-4 mb-4" *ngIf="currentUserRole === 'ADMIN' || currentUserRole === 'DIRECTEUR'">
+              <div class="card h-100 shadow-sm border-primary">
+                <div class="card-body text-center">
+                  <div class="mb-3">
+                    <i class="bi bi-mortarboard-fill text-primary" style="font-size: 3rem;"></i>
+                  </div>
+                  <h5 class="card-title">Gestion des Soutenances</h5>
+                  <p class="card-text text-muted">
+                    Visualiser, valider et planifier les demandes de soutenance.
+                  </p>
+                  <a routerLink="/soutenance/list" class="btn btn-primary w-100">
+                    Accéder à la liste
+                  </a>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
